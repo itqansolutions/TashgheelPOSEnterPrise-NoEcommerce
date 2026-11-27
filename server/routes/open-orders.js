@@ -192,6 +192,25 @@ router.post('/:id/pay', auth, async (req, res) => {
         const newPaidAmount = order.paidAmount + payAmount;
         const isFullyPaid = newPaidAmount >= order.totalAmount;
 
+        // A settlement creates a Sale, and sales must belong to an open shift.
+        // Check BEFORE any order/ledger mutation so a refusal leaves no partial state.
+        let settleShift = null;
+        if (isFullyPaid) {
+            settleShift = await prisma.shift.findFirst({
+                where: {
+                    tenantId: req.tenantId,
+                    cashier: req.user.username,
+                    status: 'open'
+                }
+            });
+            if (!settleShift) {
+                return res.status(400).json({
+                    msg: 'يجب فتح وردية أولاً قبل تسوية الطلب - You must open a shift before settling an order',
+                    code: 'NO_OPEN_SHIFT'
+                });
+            }
+        }
+
         const payments = Array.isArray(order.payments) ? [...order.payments] : [];
         payments.push({
             amount: payAmount,
@@ -238,21 +257,13 @@ router.post('/:id/pay', auth, async (req, res) => {
 
         // If fully settled, create a proper Sale record
         if (isFullyPaid) {
-            const shift = await prisma.shift.findFirst({
-                where: {
-                    tenantId: req.tenantId,
-                    cashier: req.user.username,
-                    status: 'open'
-                }
-            });
+            const shiftId = settleShift.id;
+            const shiftCount = await prisma.sale.count({ where: { shiftId } });
+            const saleReceiptId = String(shiftCount + 1);
 
-            let shiftId = shift ? shift.id : null;
-            let saleReceiptId = order.receiptId + '-S';
-
-            if (shiftId) {
-                const shiftCount = await prisma.sale.count({ where: { shiftId } });
-                saleReceiptId = String(shiftCount + 1);
-            }
+            // Preserve the full payment mix so shift/report totals stay accurate
+            const allPayments = payments.map((p) => ({ method: p.method || 'cash', amount: Number(p.amount) || 0 }));
+            const saleMethod = allPayments.length > 1 ? 'split' : (allPayments[0] ? allPayments[0].method : (method || 'cash'));
 
             await prisma.sale.create({
                 data: {
@@ -261,14 +272,14 @@ router.post('/:id/pay', auth, async (req, res) => {
                     receiptId: saleReceiptId,
                     shiftId,
                     date: new Date(),
-                    method: method || 'cash',
+                    method: saleMethod,
                     orderType: 'instore',
                     cashier: req.user.username,
                     customerId: order.customerId || null,
                     total: order.totalAmount,
                     taxAmount: 0,
                     items: Array.isArray(order.items) ? order.items : [],
-                    splitPayments: []
+                    splitPayments: allPayments.length > 1 ? allPayments : []
                 }
             });
         }
