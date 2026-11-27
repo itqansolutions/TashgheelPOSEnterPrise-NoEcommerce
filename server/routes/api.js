@@ -92,8 +92,12 @@ router.post('/stores', auth, async (req, res) => {
         if (branchCount >= (tenant.maxBranches || 3)) {
             return res.status(403).json({ msg: `Branch limit reached. Your plan allows ${tenant.maxBranches} branches.`, code: 'BRANCH_LIMIT' });
         }
+        const storeData = { ...req.body };
+        for (const f of ['name', 'address']) {
+            if (storeData[f]) storeData[f] = escapeHtml(storeData[f]);
+        }
         const store = await prisma.store.create({
-            data: { tenantId: req.tenantId, ...req.body }
+            data: { tenantId: req.tenantId, ...storeData }
         });
         res.json(store);
     } catch (err) {
@@ -114,7 +118,7 @@ router.put('/stores/:id', auth, async (req, res) => {
         const updated = await prisma.store.update({
             where: { id: req.params.id },
             data: {
-                ...(name !== undefined && { name }),
+                ...(name !== undefined && { name: escapeHtml(name) }),
                 ...(location !== undefined && { location }),
                 ...(phone !== undefined && { phone })
             }
@@ -160,8 +164,12 @@ router.get('/customers', auth, async (req, res) => {
 // @route   POST /api/customers
 router.post('/customers', auth, async (req, res) => {
     try {
+        const custData = { ...req.body };
+        for (const f of ['name', 'phone', 'email', 'address', 'notes']) {
+            if (custData[f]) custData[f] = escapeHtml(custData[f]);
+        }
         const customer = await prisma.customer.create({
-            data: { tenantId: req.tenantId, ...req.body }
+            data: { tenantId: req.tenantId, ...custData }
         });
         res.json(customer);
     } catch (err) {
@@ -182,10 +190,10 @@ router.put('/customers/:id', auth, async (req, res) => {
         const updated = await prisma.customer.update({
             where: { id: req.params.id },
             data: {
-                ...(name !== undefined && { name }),
-                ...(phone !== undefined && { phone }),
-                ...(email !== undefined && { email }),
-                ...(address !== undefined && { address }),
+                ...(name !== undefined && { name: escapeHtml(name) }),
+                ...(phone !== undefined && { phone: escapeHtml(phone) }),
+                ...(email !== undefined && { email: escapeHtml(email) }),
+                ...(address !== undefined && { address: escapeHtml(address) }),
                 ...(loyaltyPoints !== undefined && { loyaltyPoints }),
                 ...(balance !== undefined && { balance })
             }
@@ -420,7 +428,7 @@ router.put('/products/:id', auth, async (req, res) => {
         const updated = await prisma.product.update({
             where: { id: req.params.id },
             data: {
-                ...(name !== undefined && { name }),
+                ...(name !== undefined && { name: escapeHtml(name) }),
                 ...(barcode !== undefined && { barcode }),
                 ...(price !== undefined && { price }),
                 ...(cost !== undefined && !isNaN(parseFloat(cost)) && { cost: parseFloat(cost) }),
@@ -430,13 +438,13 @@ router.put('/products/:id', auth, async (req, res) => {
                 ...(priceNoon !== undefined && { priceNoon }),
                 ...(priceJumia !== undefined && { priceJumia }),
                 ...(priceWooCommerce !== undefined && { priceWooCommerce }),
-                ...(category !== undefined && { category }),
-                ...(categoryEn !== undefined && { categoryEn }),
-                ...(nameEn !== undefined && { nameEn }),
+                ...(category !== undefined && { category: escapeHtml(category) }),
+                ...(categoryEn !== undefined && { categoryEn: escapeHtml(categoryEn) }),
+                ...(nameEn !== undefined && { nameEn: escapeHtml(nameEn) }),
                 ...(minStock !== undefined && { minStock }),
                 ...(trackStock !== undefined && { trackStock }),
                 ...(active !== undefined && { active }),
-                ...(imageUrl !== undefined && { imageUrl }),
+                ...(imageUrl !== undefined && { imageUrl: escapeHtml(imageUrl) }),
                 ...(onlineActive !== undefined && { onlineActive }),
                 ...(hasVariants !== undefined && { hasVariants }),
                 ...(variants !== undefined && { variants })
@@ -858,9 +866,9 @@ router.post('/salesmen', auth, async (req, res) => {
         const salesman = await prisma.salesman.create({
             data: {
                 tenantId: req.tenantId,
-                name: req.body.name,
-                jobTitle: req.body.jobTitle || null,
-                phone: req.body.phone || null,
+                name: escapeHtml(req.body.name),
+                jobTitle: escapeHtml(req.body.jobTitle || null),
+                phone: escapeHtml(req.body.phone || null),
                 targets: req.body.targets || []
             }
         });
@@ -929,8 +937,12 @@ router.get('/expenses', auth, async (req, res) => {
 // @route   POST /api/expenses
 router.post('/expenses', auth, async (req, res) => {
     try {
+        const expData = { ...req.body };
+        for (const f of ['title', 'category', 'notes', 'description']) {
+            if (expData[f]) expData[f] = escapeHtml(expData[f]);
+        }
         const expense = await prisma.expense.create({
-            data: { tenantId: req.tenantId, ...req.body }
+            data: { tenantId: req.tenantId, ...expData }
         });
         res.json(expense);
     } catch (err) {
@@ -1111,7 +1123,7 @@ router.put('/categories/:id', auth, async (req, res) => {
         const updated = await prisma.category.update({
             where: { id: req.params.id },
             data: {
-                ...(name !== undefined && { name }),
+                ...(name !== undefined && { name: escapeHtml(name) }),
                 ...(nameEn !== undefined && { nameEn })
             }
         });
@@ -1582,8 +1594,12 @@ router.get('/suppliers', auth, async (req, res) => {
 // @route   POST /api/suppliers
 router.post('/suppliers', auth, async (req, res) => {
     try {
+        const supData = { ...req.body };
+        for (const f of ['name', 'phone', 'email', 'address', 'notes']) {
+            if (supData[f]) supData[f] = escapeHtml(supData[f]);
+        }
         const supplier = await prisma.supplier.create({
-            data: { tenantId: req.tenantId, ...req.body }
+            data: { tenantId: req.tenantId, ...supData }
         });
         res.json(supplier);
     } catch (err) {
@@ -1604,7 +1620,7 @@ router.put('/suppliers/:id', auth, async (req, res) => {
         const updated = await prisma.supplier.update({
             where: { id: req.params.id },
             data: {
-                ...(name !== undefined && { name }),
+                ...(name !== undefined && { name: escapeHtml(name) }),
                 ...(phone !== undefined && { phone }),
                 ...(address !== undefined && { address }),
                 ...(balance !== undefined && { balance })

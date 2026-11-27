@@ -22,7 +22,7 @@ router.post('/', auth, async (req, res) => {
                 cashier,
                 customerId: customerId || null,
                 items,
-                discount: discount || null,
+                discount: discount || 0,
                 salesman: salesman || null,
                 notes: notes || null,
                 createdAt: new Date()
