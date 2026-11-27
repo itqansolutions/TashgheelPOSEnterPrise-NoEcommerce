@@ -389,7 +389,7 @@ router.post('/products', auth, async (req, res) => {
             data: {
                 tenantId: req.tenantId,
                 ...otherData,
-                cost: 0,
+                cost: (cost !== undefined && !isNaN(parseFloat(cost))) ? parseFloat(cost) : 0,
                 stock: 0,
                 stores: []
             }
@@ -409,7 +409,7 @@ router.put('/products/:id', auth, async (req, res) => {
         });
         if (!product) return res.status(404).json({ msg: 'Product not found' });
 
-        const { name, barcode, price, priceOnline, priceDelivery, category, categoryEn, nameEn,
+        const { name, barcode, price, cost, priceOnline, priceDelivery, category, categoryEn, nameEn,
                 minStock, trackStock, active, imageUrl, onlineActive, hasVariants, variants,
                 priceAmazon, priceNoon, priceJumia, priceWooCommerce } = req.body;
 
@@ -419,6 +419,7 @@ router.put('/products/:id', auth, async (req, res) => {
                 ...(name !== undefined && { name }),
                 ...(barcode !== undefined && { barcode }),
                 ...(price !== undefined && { price }),
+                ...(cost !== undefined && !isNaN(parseFloat(cost)) && { cost: parseFloat(cost) }),
                 ...(priceOnline !== undefined && { priceOnline }),
                 ...(priceDelivery !== undefined && { priceDelivery }),
                 ...(priceAmazon !== undefined && { priceAmazon }),
@@ -1744,6 +1745,17 @@ router.post('/purchases', auth, async (req, res) => {
                     performedBy: req.user.username,
                     notes: `Purchase: ${receiptId}`
                 });
+
+                // Last-cost method: buying at a new cost updates the product's cost price
+                for (const item of items) {
+                    const unitCost = parseFloat(item.unitCost ?? item.cost);
+                    if (item.productId && !isNaN(unitCost) && unitCost > 0) {
+                        await tx.product.updateMany({
+                            where: { id: item.productId, tenantId: req.tenantId },
+                            data: { cost: unitCost }
+                        });
+                    }
+                }
             }
 
             const updatedSupplier = await tx.supplier.findUnique({ where: { id: supplier.id } });

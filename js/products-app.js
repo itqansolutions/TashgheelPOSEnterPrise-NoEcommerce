@@ -158,6 +158,7 @@ async function handleAddProduct(e) {
   const category = document.getElementById("product-category").value;
   const barcode = document.getElementById("product-barcode").value.trim();
   const price = parseFloat(document.getElementById("product-price").value);
+  const cost = parseFloat(document.getElementById("product-cost")?.value) || 0;
   const trackStock = document.getElementById("product-track-stock").checked;
   const hasVariants = document.getElementById("product-has-variants") ? document.getElementById("product-has-variants").checked : false;
   const imageUrl = document.getElementById("product-image-url").value.trim();
@@ -188,6 +189,7 @@ async function handleAddProduct(e) {
     category,
     barcode,
     price,
+    cost,
     trackStock,
     imageUrl,
     hasVariants,
@@ -227,6 +229,8 @@ function editProduct(id) {
   document.getElementById("edit-product-name").value = product.name;
   document.getElementById("edit-product-barcode").value = product.barcode || "";
   document.getElementById("edit-product-price").value = product.price;
+  const editCostEl = document.getElementById("edit-product-cost");
+  if (editCostEl) editCostEl.value = product.cost || 0;
   document.getElementById("edit-product-track-stock").checked = product.trackStock !== false;
   document.getElementById("edit-product-image-url").value = product.imageUrl || "";
 
@@ -251,11 +255,12 @@ async function handleUpdateProduct(e) {
   const barcode = document.getElementById("edit-product-barcode").value.trim();
   const category = document.getElementById("edit-product-category").value;
   const price = parseFloat(document.getElementById("edit-product-price").value);
+  const cost = parseFloat(document.getElementById("edit-product-cost")?.value);
   const trackStock = document.getElementById("edit-product-track-stock").checked;
   const imageUrl = document.getElementById("edit-product-image-url").value.trim();
  
   // We are not updating variants in edit right now, but we will pass the basic fields
-  const updates = { name, barcode, category, price, trackStock, imageUrl };
+  const updates = { name, barcode, category, price, ...(isNaN(cost) ? {} : { cost }), trackStock, imageUrl };
 
   try {
     const token = localStorage.getItem('token');
