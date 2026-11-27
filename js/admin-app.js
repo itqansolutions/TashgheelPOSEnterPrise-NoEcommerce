@@ -54,6 +54,8 @@ async function loadSettings() {
             document.getElementById('tax-rate').value = s.taxRate || 0;
             document.getElementById('tax-name').value = s.taxName || '';
             document.getElementById('footer-message').value = s.footerMessage || '';
+            const pns = document.getElementById('prevent-negative-stock');
+            if (pns) pns.checked = !!s.preventNegativeStock;
             if (s.shopLogo) {
                 const preview = document.getElementById('logo-preview');
                 preview.src = s.shopLogo;
@@ -93,6 +95,7 @@ function setupShopForm() {
                 taxRate: parseFloat(document.getElementById('tax-rate').value || 0),
                 taxName: document.getElementById('tax-name').value,
                 footerMessage: document.getElementById('footer-message').value,
+                preventNegativeStock: !!(document.getElementById('prevent-negative-stock') || {}).checked,
                 shopLogo: logoBase64 || document.getElementById('logo-preview').src
             };
 

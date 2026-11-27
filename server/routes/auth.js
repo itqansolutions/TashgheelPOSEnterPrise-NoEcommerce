@@ -111,7 +111,9 @@ Trial Ends: ${trialEndsAt.toLocaleString()}
             user: {
                 username: user.username,
                 role: user.role,
-                fullName: user.fullName
+                fullName: user.fullName,
+                allowedStores: user.allowedStores,
+                allowedPages: user.allowedPages
             }
         });
 

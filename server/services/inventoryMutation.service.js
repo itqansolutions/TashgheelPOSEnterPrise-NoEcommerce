@@ -296,6 +296,47 @@ async function executeMutation(tx, params) {
 /**
  * Record a sale inventory deduction
  */
+
+/**
+ * Assert every tracked item has enough stock in the given store.
+ * Throws statusCode=400 with a bilingual message when any item would go negative.
+ */
+async function assertSufficientStock(tx, { tenantId, storeId, items }) {
+    for (const item of items || []) {
+        const requestedQty = Math.abs(Number(item.qty || 0));
+        if (requestedQty <= 0) continue;
+
+        let product = null;
+        if (item.productId) {
+            product = await tx.product.findFirst({ where: { id: item.productId, tenantId } });
+        }
+        if (!product && (item.barcode || item.code)) {
+            product = await tx.product.findFirst({
+                where: { tenantId, OR: [{ barcode: item.barcode || item.code }, { barcode: item.code || '' }] }
+            });
+        }
+        if (!product || product.trackStock === false) continue;
+
+        const stockRow = await tx.variantStock.findFirst({
+            where: {
+                tenantId,
+                storeId,
+                productId: product.id,
+                variantId: item.variantId ? String(item.variantId) : null
+            }
+        });
+        const availableQty = stockRow ? Number(stockRow.quantity) : 0;
+        if (requestedQty > availableQty) {
+            const err = new Error(
+                `الكمية المطلوبة من [${product.name}] (${requestedQty}) أكبر من المتاح في المخزن (${availableQty}) - Insufficient stock`
+            );
+            err.statusCode = 400;
+            err.code = 'INSUFFICIENT_STOCK';
+            throw err;
+        }
+    }
+}
+
 async function recordSale(tx, { tenantId, storeId, saleId, items, performedBy, notes }) {
     const mutationItems = (items || []).map(item => ({
         productId: item.productId,
@@ -470,6 +511,7 @@ async function recordTransfer(tx, { tenantId, fromStoreId, toStoreId, transferRe
 
 module.exports = {
     executeMutation,
+    assertSufficientStock,
     recordSale,
     recordReturn,
     recordCancelSale,

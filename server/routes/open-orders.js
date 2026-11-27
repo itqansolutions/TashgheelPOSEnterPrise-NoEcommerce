@@ -30,6 +30,16 @@ router.post('/', auth, async (req, res) => {
         await prisma.$transaction(async (tx) => {
             await acquireStoreInventoryLock(tx, storeId);
 
+            // Optional per-tenant guard: refuse orders that would drive stock negative
+            const tenantCfg = await tx.tenant.findUnique({ where: { id: req.tenantId }, select: { preventNegativeStock: true } });
+            if (tenantCfg && tenantCfg.preventNegativeStock) {
+                await inventoryMutationService.assertSufficientStock(tx, {
+                    tenantId: req.tenantId,
+                    storeId,
+                    items
+                });
+            }
+
             // Calculate total
             const totalAmount = items.reduce((sum, item) => sum + (parseFloat(item.price) * parseInt(item.qty || 1)), 0);
 

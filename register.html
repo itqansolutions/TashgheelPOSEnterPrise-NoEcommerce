@@ -112,7 +112,14 @@
         const result = await response.json();
 
         if (response.ok) {
-          // Success! Show confirmation UI
+          // Success! Log the new user straight in and take them to the POS
+          if (result.token) {
+            localStorage.setItem('token', result.token);
+            localStorage.setItem('currentUser', JSON.stringify(result.user));
+            window.location.href = 'pos.html';
+            return;
+          }
+          // Fallback: show confirmation UI
           const form = document.getElementById('registerForm');
           const card = form.parentElement;
           

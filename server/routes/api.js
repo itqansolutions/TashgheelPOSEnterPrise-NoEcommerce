@@ -308,7 +308,8 @@ router.get('/settings', auth, async (req, res) => {
             taxName: tenant.taxName,
             managerPasswordSet: !!tenant.managerPassword,
             maxBranches: tenant.maxBranches,
-            maxUsers: tenant.maxUsers
+            maxUsers: tenant.maxUsers,
+            preventNegativeStock: !!tenant.preventNegativeStock
         });
     } catch (err) {
         console.error(err.message);
@@ -323,6 +324,7 @@ router.put('/settings', auth, async (req, res) => {
         if (!tenant) return res.status(404).json({ msg: 'Tenant not found' });
 
         const { shopName, shopAddress, shopLogo, footerMessage, taxRate, taxName, managerPassword } = req.body;
+        const preventNegativeStock = req.body.preventNegativeStock;
 
         // Hash manager password if provided
         let hashedManagerPassword = undefined;
@@ -340,7 +342,8 @@ router.put('/settings', auth, async (req, res) => {
                 ...(footerMessage !== undefined && { footerMessage }),
                 ...(taxRate !== undefined && { taxRate: parseFloat(taxRate) }),
                 ...(taxName !== undefined && { taxName }),
-                ...(hashedManagerPassword !== undefined && { managerPassword: hashedManagerPassword })
+                ...(hashedManagerPassword !== undefined && { managerPassword: hashedManagerPassword }),
+                ...(preventNegativeStock !== undefined && { preventNegativeStock: !!preventNegativeStock })
             }
         });
 
@@ -353,6 +356,7 @@ router.put('/settings', auth, async (req, res) => {
             taxRate: updated.taxRate,
             taxName: updated.taxName,
             managerPasswordSet: !!updated.managerPassword,
+            preventNegativeStock: !!updated.preventNegativeStock,
             _backendVersion: 'v4-prisma'
         });
     } catch (err) {
@@ -492,6 +496,16 @@ router.post('/sales', auth, async (req, res) => {
         await prisma.$transaction(async (tx) => {
             if (effectiveStoreId) {
                 await acquireStoreInventoryLock(tx, effectiveStoreId);
+            }
+
+            // Optional per-tenant guard: refuse sales that would drive stock negative
+            const tenantCfg = await tx.tenant.findUnique({ where: { id: req.tenantId }, select: { preventNegativeStock: true } });
+            if (tenantCfg && tenantCfg.preventNegativeStock && effectiveStoreId) {
+                await inventoryMutationService.assertSufficientStock(tx, {
+                    tenantId: req.tenantId,
+                    storeId: effectiveStoreId,
+                    items: Array.isArray(items) ? items : []
+                });
             }
 
             createdSale = await tx.sale.create({

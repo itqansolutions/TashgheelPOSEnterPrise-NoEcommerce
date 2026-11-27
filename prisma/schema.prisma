@@ -61,6 +61,9 @@ model Tenant {
   taxRate        Float   @default(0)
   taxName        String  @default("Tax")
 
+  // When true, the server refuses any sale / open order that would drive stock negative
+  preventNegativeStock Boolean @default(false)
+
   createdAt DateTime @default(now())
 
   // Relations
