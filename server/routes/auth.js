@@ -119,7 +119,7 @@ Trial Ends: ${trialEndsAt.toLocaleString()}
 
     } catch (err) {
         console.error('[REGISTER ERROR]', err.stack || err.message);
-        res.status(500).json({ msg: 'Server error', detail: err.message });
+        res.status(500).json({ msg: 'Server error', ...(process.env.NODE_ENV !== 'production' && { detail: err.message }) });
     }
 });
 
@@ -182,7 +182,7 @@ router.post('/login', async (req, res) => {
 
     } catch (err) {
         console.error('[LOGIN ERROR]', err.stack || err.message);
-        res.status(500).json({ msg: 'Server error', detail: err.message });
+        res.status(500).json({ msg: 'Server error', ...(process.env.NODE_ENV !== 'production' && { detail: err.message }) });
     }
 });
 
