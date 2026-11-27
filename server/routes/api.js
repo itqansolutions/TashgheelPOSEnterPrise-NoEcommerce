@@ -943,7 +943,7 @@ router.delete('/expenses/:id', auth, requireManagerUp, async (req, res) => {
 // ================= USERS =================
 
 // @route   GET /api/users
-router.get('/users', auth, async (req, res) => {
+router.get('/users', auth, requireManagerUp, async (req, res) => {
     try {
         const users = await prisma.user.findMany({
             where: { tenantId: req.tenantId },

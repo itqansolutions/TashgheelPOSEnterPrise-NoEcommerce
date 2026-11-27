@@ -39,6 +39,7 @@ router.post('/', auth, async (req, res) => {
 
         await prisma.$transaction(async (tx) => {
             const transferCount = await tx.stockTransfer.count({ where: { tenantId: req.tenantId } });
+            const transferRef = 'TRF-' + (transferCount + 1);
             // Authoritative Backend Stock Availability Validation under Store Lock
             for (const item of items) {
                 const requestedQty = Math.abs(Number(item.qty || 0));
