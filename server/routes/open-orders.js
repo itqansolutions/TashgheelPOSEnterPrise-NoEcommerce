@@ -24,6 +24,13 @@ router.post('/', auth, async (req, res) => {
         if (!storeId || !items || !Array.isArray(items) || items.length === 0) {
             return res.status(400).json({ msg: 'storeId and items are required' });
         }
+        // customerId is a required column on open_orders - fail clearly instead of a 500
+        if (!customerId) {
+            return res.status(400).json({
+                msg: 'الأمر المفتوح يتطلب اختيار عميل - An open order requires a customer',
+                code: 'CUSTOMER_REQUIRED'
+            });
+        }
 
         let order = null;
 
