@@ -6,6 +6,7 @@ const prisma = require('../prisma');
 const { acquireStoreInventoryLock } = require('../services/inventoryLock.service');
 const inventoryMutationService = require('../services/inventoryMutation.service');
 const inventoryReadService = require('../services/inventoryRead.service');
+const escapeHtml = require('../utils/escapeHtml');
 
 // Role guard for sensitive operations. Cashiers sell; managers/admins manage.
 function requireRole(...roles) {
@@ -397,6 +398,9 @@ router.get('/products', auth, async (req, res) => {
 router.post('/products', auth, async (req, res) => {
     try {
         const { cost, stock, stores, ...otherData } = req.body;
+        for (const f of ['name', 'nameEn', 'category', 'categoryEn', 'imageUrl']) {
+            if (otherData[f]) otherData[f] = escapeHtml(otherData[f]);
+        }
         const product = await prisma.product.create({
             data: {
                 tenantId: req.tenantId,
