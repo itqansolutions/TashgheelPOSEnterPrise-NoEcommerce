@@ -7,6 +7,65 @@ const { acquireStoreInventoryLock } = require('../services/inventoryLock.service
 const inventoryMutationService = require('../services/inventoryMutation.service');
 const inventoryReadService = require('../services/inventoryRead.service');
 
+// Role guard for sensitive operations. Cashiers sell; managers/admins manage.
+function requireRole(...roles) {
+    return (req, res, next) => {
+        if (!req.user || !roles.includes(req.user.role)) {
+            return res.status(403).json({ msg: 'Access denied: insufficient permissions' });
+        }
+        next();
+    };
+}
+const requireAdmin = requireRole('admin');
+const requireManagerUp = requireRole('admin', 'manager');
+
+
+
+// @route   GET /api/backup
+// @desc    Export all tenant data as JSON (admin only)
+router.get('/backup', auth, requireAdmin, async (req, res) => {
+    try {
+        const tenantId = req.tenantId;
+        const [tenant, stores, users, products, categories, customers, suppliers, salesmen, sales, purchases, expenses, shifts] = await Promise.all([
+            prisma.tenant.findUnique({ where: { id: tenantId }, select: { id: true, businessName: true, email: true, phone: true, createdAt: true } }),
+            prisma.store.findMany({ where: { tenantId } }),
+            prisma.user.findMany({ where: { tenantId }, select: { id: true, username: true, fullName: true, role: true, active: true, allowedStores: true, allowedPages: true, createdAt: true } }),
+            prisma.product.findMany({ where: { tenantId } }),
+            prisma.category.findMany({ where: { tenantId } }).catch(() => []),
+            prisma.customer.findMany({ where: { tenantId } }),
+            prisma.supplier.findMany({ where: { tenantId } }),
+            prisma.salesman.findMany({ where: { tenantId } }).catch(() => []),
+            prisma.sale.findMany({ where: { tenantId } }),
+            prisma.purchase.findMany({ where: { tenantId } }),
+            prisma.expense.findMany({ where: { tenantId } }),
+            prisma.shift.findMany({ where: { tenantId } }).catch(() => []),
+        ]);
+
+        const payload = {
+            exportedAt: new Date().toISOString(),
+            app: 'Tashgheel POS',
+            tenant,
+            stores,
+            users,
+            products,
+            categories,
+            customers,
+            suppliers,
+            salesmen,
+            sales,
+            purchases,
+            expenses,
+            shifts
+        };
+
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Content-Disposition', `attachment; filename="backup-${new Date().toISOString().split('T')[0]}.json"`);
+        res.send(JSON.stringify(payload, null, 2));
+    } catch (err) {
+        console.error('Backup export failed:', err.message);
+        res.status(500).json({ msg: 'Backup export failed' });
+    }
+});
 
 // ================= STORES (WAREHOUSES) =================
 
@@ -68,7 +127,7 @@ router.put('/stores/:id', auth, async (req, res) => {
 });
 
 // @route   DELETE /api/stores/:id
-router.delete('/stores/:id', auth, async (req, res) => {
+router.delete('/stores/:id', auth, requireManagerUp, async (req, res) => {
     try {
         const store = await prisma.store.findFirst({
             where: { id: req.params.id, tenantId: req.tenantId }
@@ -139,7 +198,7 @@ router.put('/customers/:id', auth, async (req, res) => {
 });
 
 // @route   DELETE /api/customers/:id
-router.delete('/customers/:id', auth, async (req, res) => {
+router.delete('/customers/:id', auth, requireManagerUp, async (req, res) => {
     try {
         const customer = await prisma.customer.findFirst({
             where: { id: req.params.id, tenantId: req.tenantId }
@@ -386,7 +445,7 @@ router.put('/products/:id', auth, async (req, res) => {
 });
 
 // @route   DELETE /api/products/:id
-router.delete('/products/:id', auth, async (req, res) => {
+router.delete('/products/:id', auth, requireManagerUp, async (req, res) => {
     try {
         const product = await prisma.product.findFirst({
             where: { id: req.params.id, tenantId: req.tenantId }
@@ -577,7 +636,7 @@ router.get('/sales/:id', auth, async (req, res) => {
 });
 
 // @route   POST /api/sales/:id/return
-router.post('/sales/:id/return', auth, async (req, res) => {
+router.post('/sales/:id/return', auth, requireManagerUp, async (req, res) => {
     try {
         const { items } = req.body;
 
@@ -822,7 +881,7 @@ router.put('/salesmen/:id', auth, async (req, res) => {
 });
 
 // @route   DELETE /api/salesmen/:id
-router.delete('/salesmen/:id', auth, async (req, res) => {
+router.delete('/salesmen/:id', auth, requireManagerUp, async (req, res) => {
     try {
         const salesman = await prisma.salesman.findFirst({
             where: { id: req.params.id, tenantId: req.tenantId }
@@ -866,7 +925,7 @@ router.post('/expenses', auth, async (req, res) => {
 });
 
 // @route   DELETE /api/expenses/:id
-router.delete('/expenses/:id', auth, async (req, res) => {
+router.delete('/expenses/:id', auth, requireManagerUp, async (req, res) => {
     try {
         const expense = await prisma.expense.findFirst({
             where: { id: req.params.id, tenantId: req.tenantId }
@@ -908,7 +967,7 @@ router.get('/users', auth, async (req, res) => {
 });
 
 // @route   POST /api/users
-router.post('/users', auth, async (req, res) => {
+router.post('/users', auth, requireAdmin, async (req, res) => {
     try {
         const { username, password, role, fullName, allowedStores, allowedPages } = req.body;
 
@@ -948,7 +1007,7 @@ router.post('/users', auth, async (req, res) => {
 });
 
 // @route   PUT /api/users/:id
-router.put('/users/:id', auth, async (req, res) => {
+router.put('/users/:id', auth, requireAdmin, async (req, res) => {
     try {
         const user = await prisma.user.findFirst({
             where: { id: req.params.id, tenantId: req.tenantId }
@@ -981,7 +1040,7 @@ router.put('/users/:id', auth, async (req, res) => {
 });
 
 // @route   DELETE /api/users/:id
-router.delete('/users/:id', auth, async (req, res) => {
+router.delete('/users/:id', auth, requireAdmin, async (req, res) => {
     try {
         const user = await prisma.user.findFirst({
             where: { id: req.params.id, tenantId: req.tenantId }
@@ -1049,7 +1108,7 @@ router.put('/categories/:id', auth, async (req, res) => {
 });
 
 // @route   DELETE /api/categories/:id
-router.delete('/categories/:id', auth, async (req, res) => {
+router.delete('/categories/:id', auth, requireManagerUp, async (req, res) => {
     try {
         const category = await prisma.category.findFirst({
             where: { id: req.params.id, tenantId: req.tenantId }
@@ -1544,7 +1603,7 @@ router.put('/suppliers/:id', auth, async (req, res) => {
 });
 
 // @route   DELETE /api/suppliers/:id
-router.delete('/suppliers/:id', auth, async (req, res) => {
+router.delete('/suppliers/:id', auth, requireManagerUp, async (req, res) => {
     try {
         const supplier = await prisma.supplier.findFirst({
             where: { id: req.params.id, tenantId: req.tenantId }
@@ -1651,9 +1710,10 @@ router.post('/purchases', auth, async (req, res) => {
             });
 
             // Update Supplier Balance & Ledger
+            // Positive = we owe the supplier; negative = supplier credit (we overpaid / paid in advance)
             const owedAmount = total - (cashPaid || 0);
 
-            if (owedAmount > 0) {
+            if (owedAmount !== 0) {
                 await tx.supplier.update({
                     where: { id: supplier.id },
                     data: { balance: supplier.balance + owedAmount }
@@ -1664,7 +1724,7 @@ router.post('/purchases', auth, async (req, res) => {
                         tenantId: req.tenantId,
                         entityType: 'supplier',
                         entityId: supplier.id,
-                        type: 'purchase',
+                        type: owedAmount > 0 ? 'purchase' : 'supplier_credit',
                         amount: owedAmount,
                         referenceId: createdPurchase.id,
                         date: new Date(),

@@ -206,3 +206,17 @@ document.addEventListener('DOMContentLoaded', () => {
         // We'll handle visibility purely in CSS media queries to keep it clean.
     }
 });
+
+// Populate the shared header (user name + role) on every page that has it
+document.addEventListener('DOMContentLoaded', () => {
+    const user = getCurrentUser();
+    if (!user) return;
+    const nameEl = document.getElementById('currentUserName');
+    if (nameEl) nameEl.textContent = user.fullName || user.username || 'User';
+    const roleEl = document.getElementById('userRole');
+    if (roleEl) {
+        const lang = localStorage.getItem('pos_language') || 'en';
+        const role = user.role || '';
+        roleEl.textContent = (role === 'admin' && lang === 'ar') ? 'مسؤول' : role;
+    }
+});

@@ -28,10 +28,25 @@ async function renderReceiptsTable() {
 
   tbody.innerHTML = '';
 
+  const dateFrom = document.getElementById('date-from')?.value || '';
+  const dateTo = document.getElementById('date-to')?.value || '';
+
   const filtered = receipts.filter(r => {
     const matchText = `${r.cashier || ''} ${r.receiptId || ''}`.toLowerCase();
     const matchStatus = !statusFilter || r.status === statusFilter;
-    return matchText.includes(searchTerm) && matchStatus;
+    let matchDate = true;
+    if (dateFrom || dateTo) {
+      const d = new Date(r.date);
+      if (dateFrom) {
+        const from = new Date(dateFrom + 'T00:00:00');
+        if (d < from) matchDate = false;
+      }
+      if (dateTo) {
+        const to = new Date(dateTo + 'T23:59:59');
+        if (d > to) matchDate = false;
+      }
+    }
+    return matchText.includes(searchTerm) && matchStatus && matchDate;
   });
 
   if (filtered.length === 0) {
@@ -475,6 +490,10 @@ window.addEventListener('DOMContentLoaded', () => {
   if (statusFilter) {
     statusFilter.addEventListener('change', renderReceiptsTable);
   }
+  ['date-from', 'date-to'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', renderReceiptsTable);
+  });
 
   const lang = localStorage.getItem('pos_language') || 'en';
   updateReceiptsLanguage(lang);

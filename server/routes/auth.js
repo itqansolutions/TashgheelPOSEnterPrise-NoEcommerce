@@ -86,8 +86,10 @@ Trial Ends: ${trialEndsAt.toLocaleString()}
                 `
             };
 
-            await transporter.sendMail(mailOptions);
-            console.log('Registration email sent to info@itqansolutions.org');
+            // Fire-and-forget: never block registration on SMTP latency/failure
+            transporter.sendMail(mailOptions)
+                .then(() => console.log('Registration email sent to info@itqansolutions.org'))
+                .catch(err => console.error('Registration email failed:', err.message));
         } catch (emailError) {
             console.error('Failed to send email:', emailError);
             // Don't block registration if email fails
