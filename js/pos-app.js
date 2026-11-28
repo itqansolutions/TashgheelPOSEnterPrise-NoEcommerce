@@ -170,7 +170,7 @@ async function checkOpenShift() {
         const resumeShiftTimeEl = document.getElementById('resumeShiftTime');
         const resumeShiftModalEl = document.getElementById('resumeShiftModal');
         if (resumeShiftTimeEl) {
-          resumeShiftTimeEl.textContent = new Date(shift.startTime).toLocaleString();
+          resumeShiftTimeEl.textContent = new Date(shift.startTime).toLocaleString(appLocale());
         }
         if (resumeShiftModalEl) {
           resumeShiftModalEl.style.display = 'flex';
@@ -455,8 +455,8 @@ window.submitCloseShift = async function () {
         // Prepare data for report
         const reportData = {
           shopName,
-          startTime: new Date().toLocaleDateString() + " (Start)", // ideally we should get this from summary properties if available, or just print current "End"
-          endTime: new Date().toLocaleString(),
+          startTime: new Date().toLocaleDateString(appLocale()) + " (Start)", // ideally we should get this from summary properties if available, or just print current "End"
+          endTime: new Date().toLocaleString(appLocale()),
           cashier,
           startCash: summary.startCash,
 
@@ -1177,7 +1177,7 @@ function addToCartDirect(product) {
   // Initialize start time if this is the first item
   if (!transactionStartTime) {
     transactionStartTime = Date.now();
-    console.log('Transaction started at:', new Date(transactionStartTime).toLocaleTimeString());
+    console.log('Transaction started at:', new Date(transactionStartTime).toLocaleTimeString(appLocale()));
   }
 
   console.log('Cart updated:', cart);
@@ -1560,7 +1560,7 @@ async function processSale(method) {
       if (response.status === 401) {
         if (cart.length > 0) {
           // AUTO-HOLD LOGIC
-          const autoHoldName = `Auto-Save ${new Date().toLocaleTimeString()}`;
+          const autoHoldName = `Auto-Save ${new Date().toLocaleTimeString(appLocale())}`;
           const heldOrder = {
             id: Date.now(),
             name: autoHoldName,
@@ -1640,7 +1640,7 @@ async function printDailySummary(data) {
             <span>${data.totalSales.toFixed(2)}</span>
           </div>
           <hr/>
-          <p>${t("Printed at", "طبع في")}: ${new Date().toLocaleTimeString()}</p>
+          <p>${t("Printed at", "طبع في")}: ${new Date().toLocaleTimeString(appLocale())}</p>
         </div>
       </body>
       </html>

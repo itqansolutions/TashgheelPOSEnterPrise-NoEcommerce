@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const user = window.getCurrentUser ? window.getCurrentUser() : JSON.parse(localStorage.getItem('currentUser') || 'null');
     if (user) {
         const el = document.getElementById('currentUserName');
-        if (el) el.textContent = user.fullName || user.username;
+        if (el) el.textContent = userDisplayName(user);
     }
 
     // ── State ─────────────────────────────────────────────────────
@@ -461,7 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             tbody.innerHTML = transfers.map(t => {
-                const dateStr = new Date(t.date).toLocaleDateString() + ' ' + new Date(t.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const dateStr = new Date(t.date).toLocaleDateString(appLocale()) + ' ' + new Date(t.date).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
                 const fromName = allStores.find(s => s.id === t.fromStoreId)?.name || t.fromStoreId;
                 const toName = allStores.find(s => s.id === t.toStoreId)?.name || t.toStoreId;
                 const items = Array.isArray(t.items) ? t.items : [];

@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     const userNameEl = document.getElementById('currentUserName');
-    if (userNameEl) userNameEl.textContent = user.fullName || user.username;
+    if (userNameEl) userNameEl.textContent = userDisplayName(user);
 
     const userRoleEl = document.getElementById('userRole');
     if (userRoleEl) {
@@ -171,7 +171,7 @@ async function loadUsers() {
             body.innerHTML = users.map(u => `
                 <tr class="hover:bg-gray-50">
                     <td class="px-6 py-4 font-bold text-brand-dark">${u.username}</td>
-                    <td class="px-6 py-4">${u.fullName || '-'}</td>
+                    <td class="px-6 py-4">${userDisplayName(u) && u.fullName ? userDisplayName(u) : '-'}</td>
                     <td class="px-6 py-4"><span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase bg-gray-100">${u.role}</span></td>
                     <td class="px-6 py-4 text-right">
                         <button onclick="deleteUser('${u.id}')" class="text-brand-red hover:text-red-700"><i class="fas fa-trash"></i></button>
@@ -235,7 +235,7 @@ async function loadAuditLogs() {
         if (body) {
             body.innerHTML = logs.map(l => `
                 <tr class="text-xs">
-                    <td class="px-6 py-3 text-gray-400">${new Date(l.timestamp).toLocaleString()}</td>
+                    <td class="px-6 py-3 text-gray-400">${new Date(l.timestamp).toLocaleString(appLocale())}</td>
                     <td class="px-6 py-3 font-bold text-brand-dark">${l.user}</td>
                     <td class="px-6 py-3"><span class="text-brand-blue font-medium">${l.action}</span></td>
                     <td class="px-6 py-3 text-gray-600 truncate max-w-xs">${JSON.stringify(l.details || '-')}</td>

@@ -840,6 +840,51 @@ function setLanguage(lang) {
     location.reload();
 }
 
+// Additional keys (Retail UI audit): keys used in HTML that were missing from the Arabic block
+Object.assign(translations.en, {
+    kpi_total_units: "Total Stock Units", kpi_valuation: "Inventory Valuation", kpi_low_stock: "Low Stock Items",
+    kpi_out_stock: "Out of Stock Items", low_stock_only: "Low Stock Only", variant: "Variant", min_stock: "Min Stock",
+    last_movement: "Last Movement", manage_reconciliation: "Manage & approve stock count", unlock_store_now: "Unlock now",
+    pos_checkout_title: "CHECKOUT", select_salesman_placeholder: "👔 Salesman...", click_product_add: "Click a product card to add",
+    credit_btn: "Credit", product_image_url: "Product Image URL", has_variants: "Has Variants (Colors/Sizes)",
+    product_variants: "Product Variants", option_name: "Option Name (e.g. Color)", option_values: "Values (comma separated)",
+    generate: "Generate", local_price: "Price", image_url: "Image URL", grand_total: "Grand Total",
+    receive_btn: "Receive", statement_btn: "Statement", adjust_btn: "Adjust",
+    tx_sale: "Sale", tx_payment: "Payment", tx_purchase: "Purchase", tx_return: "Return",
+    system_administrator: "System Administrator", customer_statement: "Customer Statement", supplier_statement: "Supplier Statement",
+    customer_label: "Customer", supplier_label: "Supplier"
+});
+Object.assign(translations.ar, {
+    kpi_total_units: "إجمالي وحدات المخزون", kpi_valuation: "قيمة المخزون", kpi_low_stock: "أصناف مخزونها منخفض",
+    kpi_out_stock: "أصناف نفدت من المخزون", low_stock_only: "المخزون المنخفض فقط", variant: "النوع", min_stock: "الحد الأدنى للمخزون",
+    last_movement: "آخر حركة", manage_reconciliation: "إدارة واعتماد الجرد", unlock_store_now: "فك القفل فوراً",
+    pos_checkout_title: "إتمام البيع", select_salesman_placeholder: "👔 البائع...", click_product_add: "اضغط على المنتج لإضافته",
+    credit_btn: "آجل", product_image_url: "رابط صورة المنتج", has_variants: "له أنواع (ألوان/مقاسات)",
+    product_variants: "أنواع المنتج", option_name: "اسم الخيار (مثال: اللون)", option_values: "القيم (مفصولة بفاصلة)",
+    generate: "إنشاء", local_price: "السعر", image_url: "رابط الصورة", grand_total: "الإجمالي الكلي",
+    receive_btn: "استلام", statement_btn: "كشف حساب", adjust_btn: "تسوية",
+    tx_sale: "بيع", tx_payment: "سداد", tx_purchase: "شراء", tx_return: "مرتجع",
+    system_administrator: "مدير النظام", customer_statement: "كشف حساب العميل", supplier_statement: "كشف حساب المورد",
+    customer_label: "العميل", supplier_label: "المورد"
+});
+
+function uiT(key, fallback) {
+    const lang = localStorage.getItem('pos_language') || 'en';
+    return (translations[lang] && translations[lang][key]) || fallback || key;
+}
+window.uiT = uiT;
+
+function userDisplayName(user) {
+    const n = (user && (user.fullName || user.username)) || '';
+    return n === 'System Administrator' ? uiT('system_administrator', n) : n;
+}
+window.userDisplayName = userDisplayName;
+
+function appLocale() {
+    return (localStorage.getItem('pos_language') || 'en') === 'ar' ? 'ar-EG' : 'en-US';
+}
+window.appLocale = appLocale;
+
 function applyTranslations() {
     const lang = localStorage.getItem('pos_language') || 'en';
     const t = translations[lang];

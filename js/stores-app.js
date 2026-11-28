@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const user = window.getCurrentUser ? window.getCurrentUser() : JSON.parse(localStorage.getItem('currentUser') || 'null');
     if (user) {
         const userDisplay = document.getElementById('currentUserName');
-        if (userDisplay) userDisplay.textContent = user.fullName || user.username;
+        if (userDisplay) userDisplay.textContent = userDisplayName(user);
     }
 
     const loadStores = async () => {

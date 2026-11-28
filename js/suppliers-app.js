@@ -71,8 +71,8 @@ function renderSuppliers() {
             <td style="font-weight:bold; color: ${supp.balance > 0 ? '#e74c3c' : '#2ecc71'}">${supp.balance.toFixed(2)}</td>
             <td>
                 <button class="btn btn-sm btn-primary" onclick="editSupplier('${supp.id}')">✏️</button>
-                <button class="btn btn-sm btn-success" onclick="openPaymentModal('${supp.id}')">💸 Pay</button>
-                <button class="btn btn-sm btn-secondary" onclick="openStatementModal('${supp.id}')">📄 Statement</button>
+                <button class="btn btn-sm btn-success" onclick="openPaymentModal('${supp.id}')">💸 ${uiT('pay')}</button>
+                <button class="btn btn-sm btn-secondary" onclick="openStatementModal('${supp.id}')">📄 ${uiT('statement_btn')}</button>
             </td>
         `;
         tbody.appendChild(tr);
@@ -152,7 +152,7 @@ async function openStatementModal(id) {
         
         transactions.forEach(tx => {
             const tr = document.createElement('tr');
-            const dateStr = new Date(tx.date).toLocaleString();
+            const dateStr = new Date(tx.date).toLocaleString(appLocale());
             let debit = '';
             let credit = '';
 
@@ -161,7 +161,7 @@ async function openStatementModal(id) {
 
             tr.innerHTML = `
                 <td>${dateStr}</td>
-                <td>${tx.type.toUpperCase()}</td>
+                <td>${uiT('tx_' + String(tx.type).toLowerCase(), String(tx.type).toUpperCase())}</td>
                 <td>${tx.notes || '-'}</td>
                 <td style="color:#e74c3c">${debit}</td>
                 <td style="color:#2ecc71">${credit}</td>
@@ -177,11 +177,11 @@ async function openStatementModal(id) {
 
 function printStatement() {
     const printWindow = window.open('', '', 'height=600,width=800');
-    printWindow.document.write('<html><head><title>Supplier Statement</title>');
+    printWindow.document.write('<html><head><title>' + uiT('supplier_statement') + '</title>');
     printWindow.document.write('<style>body{font-family:sans-serif;} table{width:100%;border-collapse:collapse;margin-top:20px;} th,td{border:1px solid #ddd;padding:8px;text-align:left;} th{background:#f9f9f9;}</style>');
     printWindow.document.write('</head><body >');
-    printWindow.document.write('<h2>Supplier Statement</h2>');
-    printWindow.document.write('<p><strong>Supplier:</strong> ' + document.getElementById('statementSupplierName').textContent + '</p>');
+    printWindow.document.write('<h2>' + uiT('supplier_statement') + '</h2>');
+    printWindow.document.write('<p><strong>' + uiT('supplier_label') + ':</strong> ' + document.getElementById('statementSupplierName').textContent + '</p>');
     printWindow.document.write(document.getElementById('statementTable').outerHTML);
     printWindow.document.write('</body></html>');
     printWindow.document.close();

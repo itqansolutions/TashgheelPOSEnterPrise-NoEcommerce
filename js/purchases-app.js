@@ -114,9 +114,9 @@ async function loadRecentPurchases() {
         purchases.slice(0, 15).forEach(pur => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${new Date(pur.date).toLocaleString()}</td>
+                <td>${new Date(pur.date).toLocaleString(appLocale())}</td>
                 <td>${pur.receiptId}</td>
-                <td>${pur.supplierId ? pur.supplierId.name : '-'}</td>
+                <td>${(pur.supplier && pur.supplier.name) || '-'}</td>
                 <td>${pur.total.toFixed(2)}</td>
                 <td>${(pur.cashPaid || 0).toFixed(2)}</td>
             `;

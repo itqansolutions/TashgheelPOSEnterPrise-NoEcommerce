@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const user = window.getCurrentUser ? window.getCurrentUser() : JSON.parse(localStorage.getItem('currentUser') || 'null');
     if (user) {
         const el = document.getElementById('currentUserName');
-        if (el) el.textContent = user.fullName || user.username;
+        if (el) el.textContent = userDisplayName(user);
     }
 
     // ── State ─────────────────────────────────────────────────────
@@ -375,7 +375,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <tr>
                     <td style="font-weight:700;color:var(--blue-dark);">${o.receiptId}</td>
                     <td>${o.customerName || lang === 'ar' ? 'عميل عام' : 'General Customer'}</td>
-                    <td style="font-size:0.8rem;color:var(--text-2);">${new Date(o.createdAt).toLocaleDateString()}</td>
+                    <td style="font-size:0.8rem;color:var(--text-2);">${new Date(o.createdAt).toLocaleDateString(appLocale())}</td>
                     <td style="font-weight:600">${o.totalAmount.toFixed(2)}</td>
                     <td style="font-weight:600;color:var(--green)">${o.paidAmount.toFixed(2)}</td>
                     <td style="font-weight:700;color:${remaining > 0 ? 'var(--blue)' : 'var(--text-1)'}">${remaining.toFixed(2)}</td>
@@ -532,7 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 payBody.innerHTML = payments.map(p => `
                     <tr>
-                        <td style="font-size:0.8rem;color:var(--text-2);">${new Date(p.date).toLocaleDateString()}</td>
+                        <td style="font-size:0.8rem;color:var(--text-2);">${new Date(p.date).toLocaleDateString(appLocale())}</td>
                         <td style="font-weight:600;color:var(--green)">${p.amount.toFixed(2)}</td>
                         <td>${p.method}</td>
                         <td>${p.cashier || '-'}</td>

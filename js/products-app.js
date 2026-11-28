@@ -529,7 +529,7 @@ async function openDrilldown(productId, storeId, variantId, variantLabel, storeN
         tbody.innerHTML = movements.map(m => {
             const sign = m.quantityDelta > 0 ? `+${m.quantityDelta}` : `${m.quantityDelta}`;
             const color = m.quantityDelta > 0 ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold';
-            const dateStr = new Date(m.createdAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+            const dateStr = new Date(m.createdAt).toLocaleString(appLocale(), { dateStyle: 'short', timeStyle: 'short' });
 
             return `
                 <tr>

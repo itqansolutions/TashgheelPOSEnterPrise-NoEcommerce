@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const user = window.getCurrentUser ? window.getCurrentUser() : JSON.parse(localStorage.getItem('currentUser') || 'null');
     if (user) {
         const el = document.getElementById('currentUserName');
-        if (el) el.textContent = user.fullName || user.username;
+        if (el) el.textContent = userDisplayName(user);
     }
 
     const lang = localStorage.getItem('pos_language') || 'en';
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${new Date(s.date).toLocaleDateString()}</td>
+                    <td>${new Date(s.date).toLocaleDateString(appLocale())}</td>
                     <td class="font-bold">${s.receiptId}</td>
                     <td><span class="badge badge-success">${s.orderType || 'instore'}</span></td>
                     <td class="font-bold">${netSale.toFixed(2)}</td>
@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
             rows.forEach(r => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${new Date(r.date).toLocaleDateString()}</td>
+                    <td>${new Date(r.date).toLocaleDateString(appLocale())}</td>
                     <td class="font-bold">${r.receiptId}</td>
                     <td>${r.cashier}</td>
                     <td style="font-weight:600">${r.itemName}</td>
@@ -406,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${new Date(adj.date).toLocaleDateString()} ${new Date(adj.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+                    <td>${new Date(adj.date).toLocaleDateString(appLocale())} ${new Date(adj.date).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' })}</td>
                     <td style="font-weight:600">${adj.adjustedBy}</td>
                     <td style="font-size:0.8rem">${detailHtml || '-'}</td>
                 `;
@@ -540,7 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const itemsCount = Array.isArray(p.items) ? p.items.length : 0;
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${new Date(p.date).toLocaleDateString()}</td>
+                    <td>${new Date(p.date).toLocaleDateString(appLocale())}</td>
                     <td class="font-bold">${p.receiptId}</td>
                     <td style="font-weight:600">${p.supplier ? p.supplier.name : '-'}</td>
                     <td style="font-weight:700">${p.total.toFixed(2)} EGP</td>

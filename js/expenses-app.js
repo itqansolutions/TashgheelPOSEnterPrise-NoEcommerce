@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const user = window.getCurrentUser ? window.getCurrentUser() : JSON.parse(localStorage.getItem('currentUser') || 'null');
     if (user) {
         const el = document.getElementById('currentUserName');
-        if (el) el.textContent = user.fullName || user.username;
+        if (el) el.textContent = userDisplayName(user);
     }
 
     // ── State ─────────────────────────────────────────────────────

@@ -168,7 +168,7 @@ function renderInventoryTable() {
             const m = item.lastMovement;
             const deltaSign = m.quantityDelta > 0 ? `+${m.quantityDelta}` : `${m.quantityDelta}`;
             const deltaColor = m.quantityDelta > 0 ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold';
-            const mDate = new Date(m.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+            const mDate = new Date(m.createdAt).toLocaleDateString(appLocale(), { month: 'short', day: 'numeric' });
             movementDisplay = `
                 <div class="text-xs">
                     <span class="inline-block px-1.5 py-0.5 rounded bg-gray-100 font-mono text-[10px] text-gray-700 mr-1">${m.type}</span>
@@ -202,7 +202,7 @@ function renderInventoryTable() {
                 <button class="btn btn-warning btn-sm shadow-sm"
                         ${isLocked ? 'disabled title="الفرع مغلق حالياً لإجراء الجرد الافتتاحي"' : ''}
                         onclick="openAdjustModal('${item.productId}', '${escapeAttr(item.productName)}', ${item.quantity}, '${item.variantId || ''}', '${escapeAttr(item.variantName || '')}')">
-                    🛠️ Adjust
+                    🛠️ ${uiT('adjust_btn')}
                 </button>
             </td>
         `;
