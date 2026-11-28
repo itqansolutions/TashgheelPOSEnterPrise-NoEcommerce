@@ -852,7 +852,11 @@ Object.assign(translations.en, {
     receive_btn: "Receive", statement_btn: "Statement", adjust_btn: "Adjust",
     tx_sale: "Sale", tx_payment: "Payment", tx_purchase: "Purchase", tx_return: "Return",
     system_administrator: "System Administrator", customer_statement: "Customer Statement", supplier_statement: "Supplier Statement",
-    customer_label: "Customer", supplier_label: "Supplier"
+    customer_label: "Customer", supplier_label: "Supplier",
+    out_of_stock_label: "Out of Stock", in_stock_label: "In Stock", standard_label: "Standard", items_word: "items", all_word: "All",
+    mv_transfer_in: "TRANSFER_IN", mv_transfer_out: "TRANSFER_OUT", mv_adjustment: "ADJUSTMENT", mv_sale: "SALE", mv_return: "RETURN",
+    mv_purchase: "PURCHASE", mv_opening: "OPENING", ph_search_product: "Search product...",
+    ph_search_product_barcode: "Search product by name or barcode...", ph_search_pos: "Search products, SKU, barcode... (Ctrl + K)", ph_search: "Search..."
 });
 Object.assign(translations.ar, {
     kpi_total_units: "إجمالي وحدات المخزون", kpi_valuation: "قيمة المخزون", kpi_low_stock: "أصناف مخزونها منخفض",
@@ -865,8 +869,28 @@ Object.assign(translations.ar, {
     receive_btn: "استلام", statement_btn: "كشف حساب", adjust_btn: "تسوية",
     tx_sale: "بيع", tx_payment: "سداد", tx_purchase: "شراء", tx_return: "مرتجع",
     system_administrator: "مدير النظام", customer_statement: "كشف حساب العميل", supplier_statement: "كشف حساب المورد",
-    customer_label: "العميل", supplier_label: "المورد"
+    customer_label: "العميل", supplier_label: "المورد",
+    out_of_stock_label: "نافد", in_stock_label: "متوفر", standard_label: "قياسي", items_word: "صنف", all_word: "الكل",
+    mv_transfer_in: "تحويل وارد", mv_transfer_out: "تحويل صادر", mv_adjustment: "تسوية", mv_sale: "بيع", mv_return: "مرتجع",
+    mv_purchase: "شراء", mv_opening: "رصيد افتتاحي", ph_search_product: "بحث عن منتج...",
+    ph_search_product_barcode: "ابحث باسم المنتج أو الباركود...", ph_search_pos: "ابحث بالمنتج أو الكود أو الباركود... (Ctrl + K)", ph_search: "بحث..."
 });
+
+// Placeholders that have no data-i18n attribute: translate by their English text
+const PLACEHOLDER_KEYS = {
+    "Search product...": "ph_search_product",
+    "Search product by name or barcode...": "ph_search_product_barcode",
+    "Search products, SKU, barcode... (Ctrl + K)": "ph_search_pos",
+    "Search...": "ph_search"
+};
+function translatePlaceholders() {
+    document.querySelectorAll('[placeholder]').forEach(el => {
+        if (!el.dataset.phEn) el.dataset.phEn = el.getAttribute('placeholder');
+        const key = PLACEHOLDER_KEYS[el.dataset.phEn];
+        if (key) el.setAttribute('placeholder', uiT(key, el.dataset.phEn));
+    });
+}
+window.translatePlaceholders = translatePlaceholders;
 
 function uiT(key, fallback) {
     const lang = localStorage.getItem('pos_language') || 'en';
@@ -899,6 +923,7 @@ function applyTranslations() {
     }
 
     console.log('Applying translations for lang:', lang);
+    translatePlaceholders();
 
     // Translate text content
     document.querySelectorAll('[data-i18n]').forEach(el => {

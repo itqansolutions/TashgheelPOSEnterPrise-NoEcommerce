@@ -153,13 +153,13 @@ function renderInventoryTable() {
         // Status badge styling
         let statusBadge = '';
         if (item.status === 'OUT_OF_STOCK') {
-            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800">🔴 نافد / Out of Stock</span>`;
+            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800">🔴 ${uiT('out_of_stock_label','Out of Stock')}</span>`;
             row.className = "bg-red-50/30";
         } else if (item.status === 'LOW_STOCK') {
             statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">🟡 منخفض / Low Stock</span>`;
             row.className = "bg-amber-50/40";
         } else {
-            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">🟢 متوفر / In Stock</span>`;
+            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">🟢 ${uiT('in_stock_label','In Stock')}</span>`;
         }
 
         // Last movement display
@@ -171,7 +171,7 @@ function renderInventoryTable() {
             const mDate = new Date(m.createdAt).toLocaleDateString(appLocale(), { month: 'short', day: 'numeric' });
             movementDisplay = `
                 <div class="text-xs">
-                    <span class="inline-block px-1.5 py-0.5 rounded bg-gray-100 font-mono text-[10px] text-gray-700 mr-1">${m.type}</span>
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-gray-100 font-mono text-[10px] text-gray-700 mr-1">${uiT('mv_' + String(m.type).toLowerCase(), m.type)}</span>
                     <span class="${deltaColor}">${deltaSign}</span>
                     <span class="text-[10px] text-gray-400 block">${mDate}</span>
                 </div>
@@ -181,7 +181,7 @@ function renderInventoryTable() {
         // Variant badge
         const variantLabel = item.hasVariants
             ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-purple-100 text-purple-800">🏷️ ${item.variantName}</span>`
-            : `<span class="text-xs text-gray-400 font-mono">(Standard)</span>`;
+            : `<span class="text-xs text-gray-400 font-mono">(${uiT('standard_label','Standard')})</span>`;
 
         // Stock quantity styling (Strictly SSOT)
         const qtyColor = item.quantity <= 0 ? 'text-rose-600' : 'text-slate-900';

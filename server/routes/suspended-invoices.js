@@ -27,7 +27,9 @@ router.post('/', auth, async (req, res) => {
         // Store the numeric value in the column and keep the full object alongside the items.
         let discountNumber = 0;
         let storedItems = items;
-        if (discount && typeof discount === 'object') {
+        if (discount && typeof discount === 'object' && (!discount.type || !(Number(discount.value) > 0))) {
+            discountNumber = 0; // empty discount object from the POS: nothing to store
+        } else if (discount && typeof discount === 'object') {
             discountNumber = Number(discount.value) || 0;
             storedItems = [...items, { __cartDiscount: { type: discount.type, value: Number(discount.value) || 0 } }];
         } else if (discount) {

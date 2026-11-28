@@ -235,7 +235,7 @@
           <div id="categoryContainer" class="flex flex-row items-center gap-2 overflow-x-auto py-1 px-0.5 custom-scrollbar shrink-0 border-b border-gray-100 mb-2.5">
             <button class="category-btn active shrink-0" onclick="filterProducts('all', this)" data-id="all">
               <i class="fas fa-layer-group text-xs"></i>
-              <span>All</span>
+              <span data-i18n="all">All</span>
             </button>
             <!-- Categories will be dynamically rendered here as horizontal pills -->
           </div>
@@ -263,7 +263,7 @@
                 <span class="text-base">🛒</span>
                 <h3 class="text-sm font-black text-slate-900 tracking-tight" data-i18n="pos_checkout_title">CHECKOUT</h3>
               </div>
-              <span id="cartCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100"><span id="cartCounter">0</span> items</span>
+              <span id="cartCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100"><span id="cartCounter">0</span> <span data-i18n="items_word">items</span></span>
             </div>
 
             <!-- Customer & Order Type Selectors (Compact Grid) -->

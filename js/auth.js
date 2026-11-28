@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const user = getCurrentUser();
     if (!user) return;
     const nameEl = document.getElementById('currentUserName');
-    if (nameEl) nameEl.textContent = user.fullName || user.username || 'User';
+    if (nameEl) nameEl.textContent = (typeof userDisplayName === 'function' ? userDisplayName(user) : (user.fullName || user.username)) || 'User';
     const roleEl = document.getElementById('userRole');
     if (roleEl) {
         const lang = localStorage.getItem('pos_language') || 'en';
