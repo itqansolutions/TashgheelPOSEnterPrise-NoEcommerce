@@ -203,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 tr.innerHTML = `
                     <td>${new Date(s.date).toLocaleDateString(appLocale())}</td>
                     <td class="font-bold">${s.receiptId}</td>
-                    <td><span class="badge badge-success">${s.orderType || 'instore'}</span></td>
+                    <td><span class="badge badge-success">${uiT('order_type_' + String(s.orderType || 'instore').toLowerCase(), s.orderType || 'instore')}</span></td>
                     <td class="font-bold">${netSale.toFixed(2)}</td>
                     <td class="text-green-600">${profit.toFixed(2)}</td>
                 `;

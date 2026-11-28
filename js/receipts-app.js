@@ -101,6 +101,8 @@ function translateStatus(status) {
     partial_return: { en: 'Partially Returned', ar: 'مردود جزئي' },
     full_return: { en: 'Fully Returned', ar: 'مردود كلي' },
     cancelled: { en: 'Cancelled', ar: 'ملغي' },
+    partial_returned: { en: 'Partially Returned', ar: 'مردود جزئي' },
+    full_returned: { en: 'Fully Returned', ar: 'مردود كلي' },
   };
   return map[status]?.[lang] || status;
 }

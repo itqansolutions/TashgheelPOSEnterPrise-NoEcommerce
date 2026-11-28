@@ -856,7 +856,7 @@ Object.assign(translations.en, {
     out_of_stock_label: "Out of Stock", in_stock_label: "In Stock", standard_label: "Standard", items_word: "items", all_word: "All",
     mv_transfer_in: "TRANSFER_IN", mv_transfer_out: "TRANSFER_OUT", mv_adjustment: "ADJUSTMENT", mv_sale: "SALE", mv_return: "RETURN",
     mv_purchase: "PURCHASE", mv_opening: "OPENING", ph_search_product: "Search product...",
-    ph_search_product_barcode: "Search product by name or barcode...", ph_search_pos: "Search products, SKU, barcode... (Ctrl + K)", ph_search: "Search..."
+    ph_search_product_barcode: "Search product by name or barcode...", ph_search_pos: "Search products, SKU, barcode... (Ctrl + K)", ph_search: "Search...", order_type_instore: "In-Store", order_type_delivery: "Delivery", order_type_pickup: "Pickup"
 });
 Object.assign(translations.ar, {
     kpi_total_units: "إجمالي وحدات المخزون", kpi_valuation: "قيمة المخزون", kpi_low_stock: "أصناف مخزونها منخفض",
@@ -873,7 +873,7 @@ Object.assign(translations.ar, {
     out_of_stock_label: "نافد", in_stock_label: "متوفر", standard_label: "قياسي", items_word: "صنف", all_word: "الكل",
     mv_transfer_in: "تحويل وارد", mv_transfer_out: "تحويل صادر", mv_adjustment: "تسوية", mv_sale: "بيع", mv_return: "مرتجع",
     mv_purchase: "شراء", mv_opening: "رصيد افتتاحي", ph_search_product: "بحث عن منتج...",
-    ph_search_product_barcode: "ابحث باسم المنتج أو الباركود...", ph_search_pos: "ابحث بالمنتج أو الكود أو الباركود... (Ctrl + K)", ph_search: "بحث..."
+    ph_search_product_barcode: "ابحث باسم المنتج أو الباركود...", ph_search_pos: "ابحث بالمنتج أو الكود أو الباركود... (Ctrl + K)", ph_search: "بحث...", order_type_instore: "داخل المحل", order_type_delivery: "توصيل", order_type_pickup: "استلام"
 });
 
 // Placeholders that have no data-i18n attribute: translate by their English text
