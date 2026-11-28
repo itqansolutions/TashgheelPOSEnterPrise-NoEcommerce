@@ -1159,7 +1159,16 @@ router.delete('/categories/:id', auth, requireManagerUp, async (req, res) => {
 // @route   POST /api/inventory/adjust
 router.post('/inventory/adjust', auth, async (req, res) => {
     try {
-        const { items, storeId } = req.body;
+        let { items, storeId } = req.body;
+        // Accept the single-item shape sent by the inventory page (productId/newStock/reason)
+        if (!Array.isArray(items) && req.body.productId && req.body.newStock !== undefined) {
+            items = [{
+                productId: req.body.productId,
+                variantId: req.body.variantId || null,
+                newStock: Number(req.body.newStock),
+                reason: req.body.reason
+            }];
+        }
         if (!storeId) return res.status(400).json({ msg: 'Store is required for stock adjustment' });
         if (!Array.isArray(items) || items.length === 0) {
             return res.status(400).json({ msg: 'Items array is required' });

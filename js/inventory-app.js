@@ -277,10 +277,7 @@ async function handleStockAdjustment(e) {
             },
             body: JSON.stringify({
                 storeId: selectedStoreId,
-                productId,
-                variantId,
-                newStock,
-                reason
+                items: [{ productId, variantId, newStock, reason }]
             })
         });
 
