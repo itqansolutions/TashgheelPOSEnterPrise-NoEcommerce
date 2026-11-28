@@ -86,7 +86,7 @@ function getReturnReason(r) {
 
 function formatDate(dateStr) {
   const d = new Date(dateStr);
-  return d.toLocaleString();
+  return d.toLocaleString(appLocale());
 }
 
 function calculateReceiptNetTotal(receipt) {
