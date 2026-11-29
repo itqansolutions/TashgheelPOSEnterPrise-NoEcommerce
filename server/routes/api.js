@@ -408,6 +408,28 @@ router.post('/products', auth, async (req, res) => {
         const openingQty = (!isNaN(requestedOpening) && requestedOpening > 0) ? requestedOpening : 0;
         const unitCost = (cost !== undefined && !isNaN(parseFloat(cost))) ? parseFloat(cost) : 0;
 
+        // Variant products take their opening quantity per variant (entered in the
+        // variants table at creation). Same rule as a simple product: stock the shop
+        // already owns, recorded as OPENING movements with no supplier and no debt.
+        // Captured before the variants JSON is zeroed for creation.
+        const variantOpeningQtys = Array.isArray(otherData.variants)
+            ? otherData.variants
+                .map(v => ({ v, qty: parseFloat(v && v.stock) }))
+                .filter(x => x.v && (x.v.id || x.v._id) && !isNaN(x.qty) && x.qty > 0)
+                .map(x => ({
+                    variantId: String(x.v.id || x.v._id),
+                    qtyDelta: x.qty,
+                    unitCost: (!isNaN(parseFloat(x.v.cost)) && parseFloat(x.v.cost) > 0) ? parseFloat(x.v.cost) : unitCost
+                }))
+            : [];
+
+        // Variant quantities are written by the OPENING mutation (which dual-writes the
+        // variants JSON cache), so creation must start from zero - otherwise the quantity
+        // would be counted twice.
+        if (Array.isArray(otherData.variants)) {
+            otherData.variants = otherData.variants.map(v => (v && typeof v === 'object') ? { ...v, stock: 0 } : v);
+        }
+
         const product = await prisma.$transaction(async (tx) => {
             const created = await tx.product.create({
                 data: {
@@ -420,7 +442,11 @@ router.post('/products', auth, async (req, res) => {
             });
 
             const hasVariantDefs = created.hasVariants === true;
-            if (openingQty > 0 && created.trackStock !== false && !hasVariantDefs) {
+            const openingItems = hasVariantDefs
+                ? variantOpeningQtys.map(x => ({ ...x, productId: created.id }))
+                : (openingQty > 0 ? [{ productId: created.id, qtyDelta: openingQty, unitCost }] : []);
+
+            if (openingItems.length > 0 && created.trackStock !== false) {
                 let targetStoreId = storeId ? String(storeId) : null;
                 if (targetStoreId) {
                     const store = await tx.store.findFirst({ where: { id: targetStoreId, tenantId: req.tenantId } });
@@ -438,7 +464,7 @@ router.post('/products', auth, async (req, res) => {
                         storeId: targetStoreId,
                         referenceType: 'OPENING',
                         referenceId: `product:${created.id}`,
-                        items: [{ productId: created.id, qtyDelta: openingQty, unitCost }],
+                        items: openingItems,
                         performedBy: req.user.username,
                         notes: 'Opening stock entered with the product definition'
                     });
