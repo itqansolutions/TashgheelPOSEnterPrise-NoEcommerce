@@ -83,7 +83,7 @@ function generateVariants() {
             </td>
             <td class="px-4 py-2"><input type="text" class="v-sku premium-input !py-1 !text-xs" placeholder="SKU/Barcode"></td>
             <td class="px-4 py-2"><input type="number" step="0.01" class="v-cost premium-input !py-1 !text-xs" value="${baseCost}" style="width:90px" placeholder="Cost"></td>
-            <td class="px-4 py-2 hidden"><input type="number" class="v-stock premium-input !py-1 !text-xs" value="0" style="width:60px"></td>
+            <td class="px-4 py-2"><input type="number" min="0" step="any" class="v-stock premium-input !py-1 !text-xs" value="0" style="width:70px" placeholder="0"></td>
             <td class="px-4 py-2"><input type="number" step="0.01" class="v-price premium-input !py-1 !text-xs text-brand-green font-bold" value="${basePrice}" style="width:90px" placeholder="Price"></td>
             <td class="px-4 py-2"><input type="text" class="v-image premium-input !py-1 !text-xs" placeholder="Image URL"></td>
             <td class="px-4 py-2 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700 font-bold px-2 py-1 rounded hover:bg-red-50">✕</button></td>
@@ -119,20 +119,24 @@ async function loadProducts() {
 }
 
 async function loadOpeningStores() {
-  const select = document.getElementById("product-opening-store");
-  if (!select) return;
+  const selects = ["product-opening-store", "variant-opening-store"]
+      .map(id => document.getElementById(id))
+      .filter(Boolean);
+  if (selects.length === 0) return;
   try {
       const stores = (window.StoreContext && window.StoreContext.loadStores)
           ? await window.StoreContext.loadStores()
           : await (await fetch(`${API_URL}/stores`, { headers: { 'x-auth-token': localStorage.getItem('token') } })).json();
       const active = (window.StoreContext && window.StoreContext.getActiveStoreId && window.StoreContext.getActiveStoreId()) || null;
-      select.innerHTML = "";
-      (Array.isArray(stores) ? stores : []).forEach(s => {
-          const opt = document.createElement("option");
-          opt.value = s.id;
-          opt.textContent = s.name;
-          if (active && String(s.id) === String(active)) opt.selected = true;
-          select.appendChild(opt);
+      selects.forEach(select => {
+          select.innerHTML = "";
+          (Array.isArray(stores) ? stores : []).forEach(s => {
+              const opt = document.createElement("option");
+              opt.value = s.id;
+              opt.textContent = s.name;
+              if (active && String(s.id) === String(active)) opt.selected = true;
+              select.appendChild(opt);
+          });
       });
   } catch (err) {
       console.error('Failed to load stores for opening stock:', err);
@@ -209,7 +213,7 @@ async function handleAddProduct(e) {
               barcode: row.querySelector('.v-sku').value.trim(),
               price: parseFloat(row.querySelector('.v-price')?.value) || price,
               cost: parseFloat(row.querySelector('.v-cost')?.value) || 0,
-              stock: parseInt(row.querySelector('.v-stock')?.value) || 0,
+              stock: parseFloat(row.querySelector('.v-stock')?.value) || 0,
               imageUrl: row.querySelector('.v-image')?.value.trim() || '',
               attributes: {
                   [row.querySelector('.v-opt-name').value]: row.querySelector('.v-opt-value').value
@@ -229,7 +233,9 @@ async function handleAddProduct(e) {
     hasVariants,
     variants,
     openingStock: trackStock ? (parseFloat(document.getElementById("product-stock")?.value) || 0) : 0,
-    storeId: document.getElementById("product-opening-store")?.value || null,
+    storeId: (hasVariants
+      ? document.getElementById("variant-opening-store")?.value
+      : document.getElementById("product-opening-store")?.value) || null,
     active: true
   };
 
