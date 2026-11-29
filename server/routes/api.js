@@ -397,23 +397,64 @@ router.get('/products', auth, async (req, res) => {
 // @route   POST /api/products
 router.post('/products', auth, async (req, res) => {
     try {
-        const { cost, stock, stores, ...otherData } = req.body;
+        const { cost, stock, stores, storeId, openingStock, ...otherData } = req.body;
         for (const f of ['name', 'nameEn', 'category', 'categoryEn', 'imageUrl']) {
             if (otherData[f]) otherData[f] = escapeHtml(otherData[f]);
         }
-        const product = await prisma.product.create({
-            data: {
-                tenantId: req.tenantId,
-                ...otherData,
-                cost: (cost !== undefined && !isNaN(parseFloat(cost))) ? parseFloat(cost) : 0,
-                stock: 0,
-                stores: []
+
+        // Opening quantity entered with the product definition. This is stock the shop already
+        // owns, so it becomes an OPENING inventory movement - no supplier and no supplier debt.
+        const requestedOpening = parseFloat(openingStock !== undefined ? openingStock : stock);
+        const openingQty = (!isNaN(requestedOpening) && requestedOpening > 0) ? requestedOpening : 0;
+        const unitCost = (cost !== undefined && !isNaN(parseFloat(cost))) ? parseFloat(cost) : 0;
+
+        const product = await prisma.$transaction(async (tx) => {
+            const created = await tx.product.create({
+                data: {
+                    tenantId: req.tenantId,
+                    ...otherData,
+                    cost: unitCost,
+                    stock: 0,
+                    stores: []
+                }
+            });
+
+            const hasVariantDefs = created.hasVariants === true;
+            if (openingQty > 0 && created.trackStock !== false && !hasVariantDefs) {
+                let targetStoreId = storeId ? String(storeId) : null;
+                if (targetStoreId) {
+                    const store = await tx.store.findFirst({ where: { id: targetStoreId, tenantId: req.tenantId } });
+                    if (!store) targetStoreId = null;
+                }
+                if (!targetStoreId) {
+                    const fallbackStore = await tx.store.findFirst({ where: { tenantId: req.tenantId }, orderBy: { createdAt: 'asc' } });
+                    targetStoreId = fallbackStore ? fallbackStore.id : null;
+                }
+
+                if (targetStoreId) {
+                    await acquireStoreInventoryLock(tx, targetStoreId);
+                    await inventoryMutationService.executeMutation(tx, {
+                        tenantId: req.tenantId,
+                        storeId: targetStoreId,
+                        referenceType: 'OPENING',
+                        referenceId: `product:${created.id}`,
+                        items: [{ productId: created.id, qtyDelta: openingQty, unitCost }],
+                        performedBy: req.user.username,
+                        notes: 'Opening stock entered with the product definition'
+                    });
+                }
             }
+
+            return tx.product.findUnique({ where: { id: created.id } });
         });
+
         res.json(product);
     } catch (err) {
+        if (err.statusCode === 423 || err.code === 'STORE_LOCKED_FOR_RECONCILIATION') {
+            return res.status(423).json({ msg: err.message, code: err.code });
+        }
         console.error(err.message);
-        res.status(500).send('Server Error');
+        res.status(err.statusCode || 500).json({ msg: err.message || 'Server Error' });
     }
 });
 

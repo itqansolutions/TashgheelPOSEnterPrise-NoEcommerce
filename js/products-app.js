@@ -4,6 +4,16 @@
 document.addEventListener("DOMContentLoaded", () => {
   loadProducts();
   loadCategories();
+  loadOpeningStores();
+
+  // Opening quantity only makes sense while the product tracks stock
+  const trackToggle = document.getElementById("product-track-stock");
+  if (trackToggle) {
+      trackToggle.addEventListener("change", (e) => {
+          const group = document.getElementById("opening-stock-group");
+          if (group) group.style.display = e.target.checked ? "" : "none";
+      });
+  }
 
   document.getElementById("product-form").addEventListener("submit", handleAddProduct);
   document.getElementById("edit-product-form").addEventListener("submit", handleUpdateProduct);
@@ -24,6 +34,9 @@ document.addEventListener("DOMContentLoaded", () => {
               section.classList.remove("hidden");
               section.style.display = e.target.checked ? "block" : "none";
           }
+          // Opening quantity is entered per simple product; variant products take stock per variant
+          const group = document.getElementById("opening-stock-group");
+          if (group) group.style.display = e.target.checked ? "none" : "";
       });
   }
 
@@ -102,6 +115,27 @@ async function loadProducts() {
     renderProductTable(products);
   } catch (error) {
     console.error('Error loading products:', error);
+  }
+}
+
+async function loadOpeningStores() {
+  const select = document.getElementById("product-opening-store");
+  if (!select) return;
+  try {
+      const stores = (window.StoreContext && window.StoreContext.loadStores)
+          ? await window.StoreContext.loadStores()
+          : await (await fetch(`${API_URL}/stores`, { headers: { 'x-auth-token': localStorage.getItem('token') } })).json();
+      const active = (window.StoreContext && window.StoreContext.getActiveStoreId && window.StoreContext.getActiveStoreId()) || null;
+      select.innerHTML = "";
+      (Array.isArray(stores) ? stores : []).forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.name;
+          if (active && String(s.id) === String(active)) opt.selected = true;
+          select.appendChild(opt);
+      });
+  } catch (err) {
+      console.error('Failed to load stores for opening stock:', err);
   }
 }
 
@@ -194,6 +228,8 @@ async function handleAddProduct(e) {
     imageUrl,
     hasVariants,
     variants,
+    openingStock: trackStock ? (parseFloat(document.getElementById("product-stock")?.value) || 0) : 0,
+    storeId: document.getElementById("product-opening-store")?.value || null,
     active: true
   };
 
